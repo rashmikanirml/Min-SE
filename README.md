@@ -6,6 +6,8 @@ Internal company web application for:
 - Meeting link requests
 - Conference hall booking with overlap protection
 - Admin dashboard for toner and meeting-link request management
+- Admin PSF management (add/edit/delete)
+- Optional SMTP email notifications on admin status updates
 
 ## Tech Stack
 - Node.js + Express
@@ -64,13 +66,27 @@ Change these values in `.env` before production use.
   - View toner requests
   - View meeting-link requests
   - Update status and comment on requests
+  - Manage PSF documents (create/update/delete)
+  - View analytics snapshot and request status breakdown
 
 ## Important Notes
 - Conference hall booking blocks overlapping time on the same date.
 - SQLite database file is stored in `data/office_portal.db`.
 - Sessions are stored in `data/sessions.db`.
 
+## Email Notifications (Optional)
+To enable email notifications when admin updates toner/meeting-link request status, set SMTP values in `.env`:
+
+```text
+SMTP_HOST=smtp.yourmailserver.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
+SMTP_FROM=no-reply@company.com
+```
+
+If SMTP settings are empty, the app continues to work without sending emails.
+
 ## Next Improvements
-- Add admin management for PSF upload/edit.
-- Add email notifications for status updates.
 - Add CSV import for employee accounts.

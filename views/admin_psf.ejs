@@ -1,0 +1,66 @@
+<%- include('partials_header', { title: 'Admin - PSF Management', currentUser }) %>
+
+<section class="card">
+  <h2>PSF Management</h2>
+  <p>Add, update, and remove PSF documents visible to employees.</p>
+
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+
+  <h3>Add New PSF</h3>
+  <form action="/admin/psf" method="post" class="form-grid">
+    <label>Title</label>
+    <input type="text" name="title" required />
+
+    <label>Description</label>
+    <textarea name="description" rows="2"></textarea>
+
+    <label>File Link</label>
+    <input type="url" name="fileLink" required />
+
+    <button class="btn" type="submit">Add PSF</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>Existing PSF Documents</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Details</th>
+        <th>Update</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% psfDocuments.forEach(function(doc) { %>
+        <tr>
+          <td><%= doc.id %></td>
+          <td>
+            <strong><%= doc.title %></strong><br />
+            <%= doc.description || '-' %><br />
+            <a href="<%= doc.file_link %>" target="_blank">Open Link</a>
+          </td>
+          <td>
+            <form action="/admin/psf/<%= doc.id %>/update" method="post" class="inline-form">
+              <input type="text" name="title" value="<%= doc.title %>" required />
+              <input type="text" name="description" value="<%= doc.description || '' %>" />
+              <input type="url" name="fileLink" value="<%= doc.file_link || '' %>" required />
+              <button class="btn btn-small" type="submit">Save</button>
+            </form>
+          </td>
+          <td>
+            <form action="/admin/psf/<%= doc.id %>/delete" method="post">
+              <button class="btn btn-small btn-danger" type="submit" onclick="return confirm('Delete this PSF item?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p><a href="/admin">Back to admin dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

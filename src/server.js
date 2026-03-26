@@ -6,6 +6,7 @@ const SQLiteStore = require("connect-sqlite3")(session);
 const methodOverride = require("method-override");
 const bcrypt = require("bcryptjs");
 const { db, initDatabase } = require("./database");
+const { isEmailEnabled, sendRequestStatusEmail } = require("./mailer");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -51,6 +52,19 @@ function requireAdmin(req, res, next) {
 
 function timeOverlaps(startA, endA, startB, endB) {
   return startA < endB && startB < endA;
+}
+
+function toStatusMap(rows) {
+  const base = {
+    Pending: 0,
+    Approved: 0,
+    Rejected: 0,
+    Completed: 0,
+  };
+  rows.forEach((row) => {
+    base[row.status] = row.count;
+  });
+  return base;
 }
 
 app.get("/", (req, res) => {
@@ -270,7 +284,76 @@ app.get("/admin", requireAuth, requireAdmin, (req, res) => {
   const meetingCount = db
     .prepare("SELECT COUNT(*) AS count FROM meeting_link_requests WHERE status = 'Pending'")
     .get().count;
-  res.render("admin_dashboard", { tonerCount, meetingCount });
+
+  const totalEmployees = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'employee'").get().count;
+  const totalPSF = db.prepare("SELECT COUNT(*) AS count FROM psf_documents").get().count;
+  const totalBookings = db.prepare("SELECT COUNT(*) AS count FROM conference_bookings").get().count;
+
+  const tonerByStatus = toStatusMap(
+    db.prepare("SELECT status, COUNT(*) AS count FROM toner_requests GROUP BY status").all()
+  );
+  const meetingByStatus = toStatusMap(
+    db.prepare("SELECT status, COUNT(*) AS count FROM meeting_link_requests GROUP BY status").all()
+  );
+
+  res.render("admin_dashboard", {
+    tonerCount,
+    meetingCount,
+    totalEmployees,
+    totalPSF,
+    totalBookings,
+    tonerByStatus,
+    meetingByStatus,
+    emailEnabled: isEmailEnabled(),
+  });
+});
+
+app.get("/admin/psf", requireAuth, requireAdmin, (req, res) => {
+  const psfDocuments = db
+    .prepare("SELECT id, title, description, file_link, created_at FROM psf_documents ORDER BY created_at DESC")
+    .all();
+  res.render("admin_psf", { psfDocuments, error: null });
+});
+
+app.post("/admin/psf", requireAuth, requireAdmin, (req, res) => {
+  const { title, description, fileLink } = req.body;
+  if (!title || !fileLink) {
+    const psfDocuments = db
+      .prepare("SELECT id, title, description, file_link, created_at FROM psf_documents ORDER BY created_at DESC")
+      .all();
+    return res.render("admin_psf", { psfDocuments, error: "Title and file link are required." });
+  }
+
+  db.prepare("INSERT INTO psf_documents (title, description, file_link) VALUES (?, ?, ?)").run(
+    title.trim(),
+    (description || "").trim(),
+    fileLink.trim()
+  );
+  return res.redirect("/admin/psf");
+});
+
+app.post("/admin/psf/:id/update", requireAuth, requireAdmin, (req, res) => {
+  const psfId = Number(req.params.id);
+  const { title, description, fileLink } = req.body;
+
+  if (!title || !fileLink) {
+    return res.redirect("/admin/psf");
+  }
+
+  db.prepare("UPDATE psf_documents SET title = ?, description = ?, file_link = ? WHERE id = ?").run(
+    title.trim(),
+    (description || "").trim(),
+    fileLink.trim(),
+    psfId
+  );
+
+  return res.redirect("/admin/psf");
+});
+
+app.post("/admin/psf/:id/delete", requireAuth, requireAdmin, (req, res) => {
+  const psfId = Number(req.params.id);
+  db.prepare("DELETE FROM psf_documents WHERE id = ?").run(psfId);
+  return res.redirect("/admin/psf");
 });
 
 app.get("/admin/toner", requireAuth, requireAdmin, (req, res) => {
@@ -286,14 +369,40 @@ app.get("/admin/toner", requireAuth, requireAdmin, (req, res) => {
   res.render("admin_toner", { requests });
 });
 
-app.post("/admin/toner/:id/status", requireAuth, requireAdmin, (req, res) => {
+app.post("/admin/toner/:id/status", requireAuth, requireAdmin, async (req, res) => {
   const requestId = Number(req.params.id);
   const { status, adminComment } = req.body;
+
+  const request = db
+    .prepare(
+      `SELECT tr.id, tr.status AS old_status, u.email, u.full_name
+       FROM toner_requests tr
+       JOIN users u ON tr.user_id = u.id
+       WHERE tr.id = ?`
+    )
+    .get(requestId);
+
   db.prepare(
     `UPDATE toner_requests
      SET status = ?, admin_comment = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`
   ).run(status, (adminComment || "").trim(), requestId);
+
+  if (request && status !== request.old_status) {
+    try {
+      await sendRequestStatusEmail({
+        to: request.email,
+        employeeName: request.full_name,
+        requestType: "Toner",
+        requestId,
+        status,
+        adminComment: (adminComment || "").trim(),
+      });
+    } catch (error) {
+      console.error("Email notification failed (toner):", error.message);
+    }
+  }
+
   res.redirect("/admin/toner");
 });
 
@@ -311,14 +420,40 @@ app.get("/admin/meeting-links", requireAuth, requireAdmin, (req, res) => {
   res.render("admin_meeting", { requests });
 });
 
-app.post("/admin/meeting-links/:id/status", requireAuth, requireAdmin, (req, res) => {
+app.post("/admin/meeting-links/:id/status", requireAuth, requireAdmin, async (req, res) => {
   const requestId = Number(req.params.id);
   const { status, adminComment } = req.body;
+
+  const request = db
+    .prepare(
+      `SELECT mlr.id, mlr.status AS old_status, u.email, u.full_name
+       FROM meeting_link_requests mlr
+       JOIN users u ON mlr.user_id = u.id
+       WHERE mlr.id = ?`
+    )
+    .get(requestId);
+
   db.prepare(
     `UPDATE meeting_link_requests
      SET status = ?, admin_comment = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`
   ).run(status, (adminComment || "").trim(), requestId);
+
+  if (request && status !== request.old_status) {
+    try {
+      await sendRequestStatusEmail({
+        to: request.email,
+        employeeName: request.full_name,
+        requestType: "Meeting Link",
+        requestId,
+        status,
+        adminComment: (adminComment || "").trim(),
+      });
+    } catch (error) {
+      console.error("Email notification failed (meeting):", error.message);
+    }
+  }
+
   res.redirect("/admin/meeting-links");
 });
 

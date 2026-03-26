@@ -6,6 +6,45 @@
   <div class="grid">
     <a class="tile" href="/admin/toner">Toner Requests (Pending: <%= tonerCount %>)</a>
     <a class="tile" href="/admin/meeting-links">Meeting Link Requests (Pending: <%= meetingCount %>)</a>
+    <a class="tile" href="/admin/psf">PSF Management (Total: <%= totalPSF %>)</a>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Operations Snapshot</h3>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <p class="stat-label">Employees</p>
+      <p class="stat-value"><%= totalEmployees %></p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Conference Bookings</p>
+      <p class="stat-value"><%= totalBookings %></p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Email Notifications</p>
+      <p class="stat-value"><%= emailEnabled ? 'Enabled' : 'Disabled' %></p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Toner Status Breakdown</h3>
+  <div class="stats-grid">
+    <div class="stat-card"><p class="stat-label">Pending</p><p class="stat-value"><%= tonerByStatus.Pending %></p></div>
+    <div class="stat-card"><p class="stat-label">Approved</p><p class="stat-value"><%= tonerByStatus.Approved %></p></div>
+    <div class="stat-card"><p class="stat-label">Rejected</p><p class="stat-value"><%= tonerByStatus.Rejected %></p></div>
+    <div class="stat-card"><p class="stat-label">Completed</p><p class="stat-value"><%= tonerByStatus.Completed %></p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Meeting Link Status Breakdown</h3>
+  <div class="stats-grid">
+    <div class="stat-card"><p class="stat-label">Pending</p><p class="stat-value"><%= meetingByStatus.Pending %></p></div>
+    <div class="stat-card"><p class="stat-label">Approved</p><p class="stat-value"><%= meetingByStatus.Approved %></p></div>
+    <div class="stat-card"><p class="stat-label">Rejected</p><p class="stat-value"><%= meetingByStatus.Rejected %></p></div>
+    <div class="stat-card"><p class="stat-label">Completed</p><p class="stat-value"><%= meetingByStatus.Completed %></p></div>
   </div>
 </section>
 
