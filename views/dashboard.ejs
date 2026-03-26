@@ -1,0 +1,17 @@
+<%- include('partials_header', { title: 'Employee Dashboard', currentUser }) %>
+
+<section class="card">
+  <h2>Employee Dashboard</h2>
+  <p>Choose a service below.</p>
+  <div class="grid">
+    <a class="tile" href="/psf">View PSF Documents</a>
+    <a class="tile" href="/toner/new">Request Toner</a>
+    <a class="tile" href="/meeting-links/new">Request Meeting Link</a>
+    <a class="tile" href="/conference/new">Book Conference Hall</a>
+    <a class="tile" href="/toner/my">My Toner Requests</a>
+    <a class="tile" href="/meeting-links/my">My Meeting Link Requests</a>
+    <a class="tile" href="/conference/my">My Conference Bookings</a>
+  </div>
+</section>
+
+<%- include('partials_footer') %>

@@ -1,0 +1,42 @@
+<%- include('partials_header', { title: 'Request Meeting Link', currentUser }) %>
+
+<section class="card">
+  <h2>Request Meeting Link</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form method="post" action="/meeting-links" class="form-grid">
+    <label>Meeting Title</label>
+    <input type="text" name="meetingTitle" required />
+
+    <label>Purpose</label>
+    <textarea name="purpose" rows="2"></textarea>
+
+    <label>Meeting Date</label>
+    <input type="date" name="meetingDate" required />
+
+    <label>Start Time</label>
+    <input type="time" name="startTime" required />
+
+    <label>End Time</label>
+    <input type="time" name="endTime" required />
+
+    <label>Participants Count</label>
+    <input type="number" min="1" name="participants" required />
+
+    <label>Platform</label>
+    <select name="platform" required>
+      <option value="Google Meet">Google Meet</option>
+      <option value="Microsoft Teams">Microsoft Teams</option>
+      <option value="Zoom">Zoom</option>
+    </select>
+
+    <label>Notes</label>
+    <textarea name="notes" rows="3"></textarea>
+
+    <button class="btn" type="submit">Submit Request</button>
+  </form>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

@@ -1,0 +1,12 @@
+<%- include('partials_header', { title: 'Admin Dashboard', currentUser }) %>
+
+<section class="card">
+  <h2>Admin Dashboard</h2>
+  <p>Manage employee requests from here.</p>
+  <div class="grid">
+    <a class="tile" href="/admin/toner">Toner Requests (Pending: <%= tonerCount %>)</a>
+    <a class="tile" href="/admin/meeting-links">Meeting Link Requests (Pending: <%= meetingCount %>)</a>
+  </div>
+</section>
+
+<%- include('partials_footer') %>

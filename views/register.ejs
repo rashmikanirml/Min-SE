@@ -1,0 +1,23 @@
+<%- include('partials_header', { title: 'Register', currentUser }) %>
+
+<section class="card auth-card">
+  <h2>Employee Registration</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form method="post" action="/register" class="form-grid">
+    <label>Full Name</label>
+    <input type="text" name="fullName" required />
+
+    <label>Email</label>
+    <input type="email" name="email" required />
+
+    <label>Password</label>
+    <input type="password" name="password" minlength="6" required />
+
+    <button type="submit" class="btn">Create Account</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Go to login</a></p>
+</section>
+
+<%- include('partials_footer') %>

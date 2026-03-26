@@ -1,0 +1,26 @@
+<%- include('partials_header', { title: 'Request Toner', currentUser }) %>
+
+<section class="card">
+  <h2>Request Toner</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form method="post" action="/toner" class="form-grid">
+    <label>Printer Model</label>
+    <input type="text" name="printerModel" required />
+
+    <label>Toner Type</label>
+    <input type="text" name="tonerType" required />
+
+    <label>Quantity</label>
+    <input type="number" min="1" name="quantity" required />
+
+    <label>Notes</label>
+    <textarea name="notes" rows="3"></textarea>
+
+    <button class="btn" type="submit">Submit Request</button>
+  </form>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

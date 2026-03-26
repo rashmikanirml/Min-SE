@@ -1,0 +1,41 @@
+<%- include('partials_header', { title: 'Admin - Toner Requests', currentUser }) %>
+
+<section class="card">
+  <h2>Toner Requests</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Employee</th>
+        <th>Request</th>
+        <th>Status</th>
+        <th>Update</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% requests.forEach(function(item) { %>
+        <tr>
+          <td><%= item.id %></td>
+          <td><%= item.full_name %> (<%= item.email %>)</td>
+          <td><%= item.printer_model %> | <%= item.toner_type %> | Qty <%= item.quantity %></td>
+          <td><span class="status status-<%= item.status.toLowerCase() %>"><%= item.status %></span></td>
+          <td>
+            <form action="/admin/toner/<%= item.id %>/status" method="post" class="inline-form">
+              <select name="status" required>
+                <option value="Pending" <%= item.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                <option value="Approved" <%= item.status === 'Approved' ? 'selected' : '' %>>Approved</option>
+                <option value="Rejected" <%= item.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+                <option value="Completed" <%= item.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+              </select>
+              <input type="text" name="adminComment" value="<%= item.admin_comment || '' %>" placeholder="Admin comment" />
+              <button class="btn btn-small" type="submit">Save</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p><a href="/admin">Back to admin dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

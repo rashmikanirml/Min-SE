@@ -1,0 +1,32 @@
+<%- include('partials_header', { title: 'My Toner Requests', currentUser }) %>
+
+<section class="card">
+  <h2>My Toner Requests</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Printer</th>
+        <th>Toner</th>
+        <th>Qty</th>
+        <th>Status</th>
+        <th>Admin Comment</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% requests.forEach(function(item) { %>
+        <tr>
+          <td><%= item.id %></td>
+          <td><%= item.printer_model %></td>
+          <td><%= item.toner_type %></td>
+          <td><%= item.quantity %></td>
+          <td><span class="status status-<%= item.status.toLowerCase() %>"><%= item.status %></span></td>
+          <td><%= item.admin_comment || '-' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

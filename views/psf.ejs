@@ -1,0 +1,32 @@
+<%- include('partials_header', { title: 'PSF Documents', currentUser }) %>
+
+<section class="card">
+  <h2>PSF Documents</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% psfDocuments.forEach(function(doc) { %>
+        <tr>
+          <td><%= doc.title %></td>
+          <td><%= doc.description || '-' %></td>
+          <td>
+            <% if (doc.file_link) { %>
+              <a href="<%= doc.file_link %>" target="_blank">Open</a>
+            <% } else { %>
+              -
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

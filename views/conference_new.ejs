@@ -1,0 +1,32 @@
+<%- include('partials_header', { title: 'Book Conference Hall', currentUser }) %>
+
+<section class="card">
+  <h2>Book Conference Hall</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form method="post" action="/conference" class="form-grid">
+    <label>Booking Title</label>
+    <input type="text" name="bookingTitle" required />
+
+    <label>Purpose</label>
+    <textarea name="purpose" rows="2"></textarea>
+
+    <label>Booking Date</label>
+    <input type="date" name="bookingDate" required />
+
+    <label>Start Time</label>
+    <input type="time" name="startTime" required />
+
+    <label>End Time</label>
+    <input type="time" name="endTime" required />
+
+    <label>Attendees Count</label>
+    <input type="number" min="1" name="attendees" required />
+
+    <button class="btn" type="submit">Book Hall</button>
+  </form>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+
+<%- include('partials_footer') %>

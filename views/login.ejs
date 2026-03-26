@@ -1,0 +1,21 @@
+<%- include('partials_header', { title: 'Login', currentUser }) %>
+
+<section class="card auth-card">
+  <h2>Login</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form method="post" action="/login" class="form-grid">
+    <label>Email</label>
+    <input type="email" name="email" required />
+
+    <label>Password</label>
+    <input type="password" name="password" required />
+
+    <button type="submit" class="btn">Sign In</button>
+  </form>
+  <p class="muted">No account? <a href="/register">Register as employee</a></p>
+  <p class="muted">Default admin after seed: admin@company.local / Admin@123</p>
+</section>
+
+<%- include('partials_footer') %>
